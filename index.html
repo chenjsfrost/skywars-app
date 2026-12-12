@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#10203c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SkyWars">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>SkyWars</title>
+<link rel="stylesheet" href="css/style.css?v=67f21fe8">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hurt"></div>
+<div id="fade"></div>
+
+<div id="hud" hidden>
+  <div id="hudLeft">
+    <div id="legionTag"></div>
+    <div id="hpBar"><div id="hpFill"></div></div>
+    <div id="xpBar"><div id="xpFill"></div></div>
+  </div>
+  <div id="hudRight">
+    <div id="bucks"></div>
+    <div id="mats"></div>
+    <div id="skyTag"></div>
+    <div id="gains"></div>
+  </div>
+  <div id="sideL"><div id="quest"></div><div id="toasts"></div></div>
+  <div id="cross"></div>
+  <div id="prompt" hidden></div>
+  <div id="bossBar" hidden><b id="bossName"></b><div><div id="bossFill"></div></div></div>
+  <div id="boons"></div>
+  <div id="combo" hidden></div>
+  <div id="skill" hidden></div>
+  <div id="lockHint" hidden>Click to look around</div>
+</div>
+
+<div id="touch" hidden>
+  <div id="stickZone"><div id="stickBase" hidden><div id="stickKnob"></div></div></div>
+  <button id="btnMenu" class="tbtn" aria-label="Menu">II</button>
+  <button id="btnSwap" class="tbtn" aria-label="Swap weapon">Swap</button>
+  <button id="btnUse" class="tbtn" hidden>Use</button>
+  <button id="btnBlock" class="tbtn">Guard</button>
+  <button id="btnDodge" class="tbtn">Dodge</button>
+  <button id="btnSkill" class="tbtn" hidden>Skill</button>
+  <button id="btnPet" class="tbtn" aria-label="Summon or dismiss companion" hidden>Pet</button>
+  <button id="btnAttack" class="tbtn">Strike</button>
+</div>
+
+<section id="title" class="screen">
+  <div class="tcard">
+    <svg class="emblem" viewBox="0 0 160 56" aria-hidden="true">
+      <defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#4fd8ff"/></linearGradient></defs>
+      <g fill="none" stroke="url(#eg)" stroke-width="3" stroke-linecap="round">
+        <path d="M62 24 Q36 14 6 18"/><path d="M62 31 Q40 26 18 30"/><path d="M63 38 Q46 37 32 41"/>
+        <path d="M98 24 Q124 14 154 18"/><path d="M98 31 Q120 26 142 30"/><path d="M97 38 Q114 37 128 41"/>
+      </g>
+      <path d="M80 3 L93 28 L80 53 L67 28 Z" fill="url(#eg)"/>
+      <path d="M80 3 L80 53 M67 28 L93 28" stroke="#0b2a66" stroke-width="1" opacity=".45"/>
+    </svg>
+    <h1 class="logo" aria-label="SkyWars"><span class="lg sky" data-t="SKY">SKY</span><span class="lg wars" data-t="WARS">WARS</span></h1>
+    <p class="season"><span id="seasonTag"></span></p>
+    <button id="btnContinue" class="btn primary" hidden>Continue</button>
+    <button id="btnNew" class="btn">New game</button>
+    <div id="restoreBox" hidden>
+      <button id="btnRestoreOpen" class="btn">Restore a save</button>
+      <div id="restoreRow" class="joinrow" hidden><input id="restoreIn" maxlength="19" placeholder="RECOVERY CODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Recovery code"><button id="btnRestoreGo" class="btn">Restore</button></div>
+      <button id="btnRestoreGoogle" class="btn" hidden>Restore with Google</button>
+      <p class="fine" id="restoreMsg"></p>
+    </div>
+    <details id="howto">
+      <summary>How to play</summary>
+      <div class="how desk">
+        <div class="keys">
+          <kbd>W A S D</kbd><span>Move</span>
+          <kbd>Mouse</kbd><span>Look</span>
+          <kbd>Left click</kbd><span class="c-atk">Strike</span>
+          <kbd>Right click</kbd><span class="c-grd">Guard</span>
+          <kbd>Space</kbd><span class="c-ddg">Dodge</span>
+          <kbd>F</kbd><span class="c-skl">Ability</span>
+          <kbd>E</kbd><span>Talk / use</span>
+          <kbd>Q</kbd><span>Swap weapon</span>
+          <kbd>C</kbd><span>Companion</span>
+        </div>
+      </div>
+      <div class="how phone">
+        <ul>
+          <li><b>Drag</b><span>Move</span></li>
+          <li><b>Hold</b><span class="c-atk">Strike</span></li>
+          <li><b>Lift</b><span class="c-grd">Guard</span></li>
+          <li><b>Flick</b><span class="c-ddg">Dodge</span></li>
+        </ul>
+      </div>
+      <p class="tip"><span class="c-grd">Guard</span> at the last moment to <b>parry</b>, then <span class="c-skl">counter</span>.</p>
+    </details>
+  </div>
+</section>
+
+<section id="create" class="sheet" hidden>
+  <h2>Tune your arc blade</h2>
+  <p class="sub">Pick the colour of its edge. You can change the weapon later, but this is the one you start with.</p>
+  <div id="swatches"></div>
+  <input id="nameCreate" class="nameIn" maxlength="16" placeholder="Your name" autocomplete="off" spellcheck="false" aria-label="Character name">
+  <button id="btnCreateNext" class="btn primary">Next: choose your legion</button>
+</section>
+
+<section id="legion" class="screen" hidden>
+  <div class="card wide">
+    <h2>Choose your legion</h2>
+    <p class="sub">This choice is permanent. Once sworn, you can never change sides.</p>
+    <div id="legionCards"></div>
+    <div id="legionConfirm" hidden>
+      <p id="legionConfirmText"></p>
+      <button id="btnLegionYes" class="btn primary">Swear the oath</button>
+      <button id="btnLegionNo" class="btn">Go back</button>
+    </div>
+  </div>
+</section>
+
+<section id="dialog" hidden>
+  <div id="dialogName"></div>
+  <div id="dialogText"></div>
+  <button id="btnDialogNext" class="btn primary">Next</button>
+</section>
+
+<section id="forge" class="screen" hidden>
+  <div class="card wide">
+    <div class="tabs">
+      <button id="tabUpgrade" class="tab on">Forge</button>
+      <button id="tabArmoury" class="tab">Armoury</button>
+      <button id="tabMods" class="tab">Trinkets</button>
+      <button id="tabGear" class="tab">Gear</button>
+      <button id="btnForgeClose" class="xbtn" aria-label="Close" title="Close">&#x2715;</button>
+    </div>
+    <div id="forgeWallet"></div>
+    <div id="forgeBody"></div>
+  </div>
+</section>
+
+<section id="npc" class="screen" hidden>
+  <div class="card wide">
+    <div class="tabs"><b id="npcName"></b><button id="btnNpcClose" class="xbtn" aria-label="Leave" title="Leave">&#x2715;</button></div>
+    <div id="npcWallet"></div>
+    <p id="npcText"></p>
+    <div id="npcBody"></div>
+  </div>
+</section>
+
+<section id="boon" class="screen" hidden>
+  <div class="card wide center">
+    <h2 id="boonTitle">Choose a blessing</h2>
+    <p class="fine">It lasts until this mission ends. Being downed loses them all.</p>
+    <div id="boonCards"></div>
+  </div>
+</section>
+
+<section id="pause" class="screen" hidden>
+  <div class="card center">
+    <h2>Paused</h2>
+    <button id="btnResume" class="btn primary">Resume</button>
+    <button id="btnFull" class="btn" hidden>Full screen</button>
+    <input id="namePause" class="nameIn" maxlength="16" placeholder="Your name" autocomplete="off" spellcheck="false" aria-label="Character name">
+    <button id="btnCtl" class="btn"></button>
+    <button id="btnTime" class="btn"></button>
+    <button id="btnWeather" class="btn"></button>
+    <button id="btnGfx" class="btn"></button>
+    <button id="btnSound" class="btn"></button>
+    <div id="coop">
+      <h3>Play with a friend</h3>
+      <p class="fine" id="coopStatus">Two players, each on their own device. One hosts and reads out the code; the other joins with it.</p>
+      <div id="coopIdle">
+        <button id="btnHost" class="btn">Host a game</button>
+        <div class="joinrow"><input id="coopCode" maxlength="5" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Room code"><button id="btnJoin" class="btn">Join</button></div>
+      </div>
+      <div id="coopLive" hidden>
+        <b id="coopRoom"></b>
+        <button id="btnLeave" class="btn">Leave co-op</button>
+      </div>
+    </div>
+    <div id="cloud" hidden>
+      <h3>Online save</h3>
+      <p class="fine" id="cloudStatus">Your progress is copied online. Keep this recovery code somewhere safe: it is the only way to get your save back if this device forgets it.</p>
+      <b id="cloudCode"></b>
+      <button id="btnCopyCode" class="btn">Copy recovery code</button>
+      <button id="btnLinkGoogle" class="btn">Link a Google account</button>
+      <div class="joinrow"><input id="cloudIn" maxlength="19" placeholder="ANOTHER CODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Recovery code to restore"><button id="btnCloudRestore" class="btn">Restore</button></div>
+    </div>
+    <button id="btnTestGrant" class="btn" hidden>Test: add 5,000 skybucks and materials</button>
+    <button id="btnErase" class="btn danger">Erase save and start over</button>
+    <p class="fine" id="eraseNote"></p>
+  </div>
+</section>
+
+<script type="importmap">{ "imports": { "three": "./js/vendor/three.module.js" } }</script>
+<script type="module" src="js/main.js?v=67f21fe8"></script>
+</body>
+</html>
